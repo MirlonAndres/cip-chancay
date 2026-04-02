@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Lake CIP — Plataforma Inteligente Chancay</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Specific styles for CIP Dashboard */
+    body { background: #08111D; } /* Darker navy for Data Lake deep vibe */
+    .sidebar { border-right: 1px solid rgba(212,175,55,0.2); }
+    .page-header { background: #0B1D33; border-bottom: 1px solid rgba(212,175,55,0.3); }
+    
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 32px;
+    }
+    .chart-card {
+      background: var(--dark-mid);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      position: relative;
+    }
+    .chart-card::after {
+      content: '';
+      position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      opacity: 0.5;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    .chart-title { font-size: 15px; font-weight: 700; color: var(--white); display: flex; align-items: center; gap: 8px;}
+    .chart-title i { color: var(--gold); font-size: 18px; }
+    .chart-desc { font-size: 12px; color: var(--gray-light); margin-top: 4px; }
+    
+    .ai-insight {
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: rgba(16,185,129,0.05);
+      border-left: 3px solid var(--success);
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.85);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .ai-insight i { color: var(--success); font-size: 16px; margin-top: 2px; }
+
+    /* Top Stats */
+    .cip-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .cip-stat-box {
+      background: rgba(212,175,55,0.05);
+      border: 1px solid rgba(212,175,55,0.15);
+      padding: 20px;
+      border-radius: var(--radius-sm);
+    }
+    .cip-stat-val { font-size: 28px; font-weight: 900; color: var(--gold); font-family: var(--font-body); }
+    .cip-stat-label { font-size: 11px; text-transform: uppercase; color: var(--gray-light); letter-spacing: 1px; margin-top: 4px; }
+
+    @media(max-width: 1024px) {
+      .chart-grid { grid-template-columns: 1fr; }
+      .cip-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR CIP -->
+  <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+    <i class="ph ph-list"></i>
+  </button>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar__logo">
+      <div class="sidebar__logo-mark" style="margin-bottom: 12px; display: block;">
+        <img src="https://www.cip.org.pe/wp-content/uploads/2022/10/logo-web.png" alt="Logo CIP" style="max-height: 48px; object-fit: contain;">
+      </div>
+      <p>Modo Administrador</p>
+    </div>
+    <div class="sidebar__nav">
+      <span class="sidebar__section-label">Inteligencia Artificial</span>
+      <a class="sidebar__link active" href="panel-cip.html">
+        <span class="nav-icon"><i class="ph ph-chart-polar"></i></span> Modelos Predictivos
+      </a>
+      <span class="sidebar__section-label">Sistema</span>
+      <a class="sidebar__link" href="index.html" onclick="localStorage.clear()">
+        <span class="nav-icon"><i class="ph ph-sign-out"></i></span> Salir al Switcher
+      </a>
+    </div>
+    <div class="sidebar__cip">
+      <strong>🏛️ Desarrollado para</strong>
+      Colegio de Ingenieros del Perú
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="page-header">
+      <div class="section-eyebrow" style="color:var(--gold);">Gobernanza y Minería de Datos</div>
+      <h1 class="section-title">Centro de Analítica Predictiva</h1>
+      <p class="section-subtitle">Visualización de datos anonimizados capturados de la Plataforma Inteligente Chancay. Algoritmos en tiempo real para anticipar el impacto macroeconómico y social.</p>
+    </header>
+
+    <section class="section">
+      <!-- KPIs -->
+      <div class="cip-stats fade-in-up">
+        <div class="cip-stat-box">
+          <div class="cip-stat-val">$4.2B</div>
+          <div class="cip-stat-label">Intención de Inversión (Mes)</div>
+        </div>
+        <div class="cip-stat-box">
+          <div class="cip-stat-val">12,400</div>
+          <div class="cip-stat-label">Búsquedas de Terrenos</div>
+        </div>
+        <div class="cip-stat-box">
+          <div class="cip-stat-val">84<span style="font-size:16px;">%</span></div>
+          <div class="cip-stat-label">Eficiencia de Trámites GOV</div>
+        </div>
+        <div class="cip-stat-box">
+          <div class="cip-stat-val">+450</div>
+          <div class="cip-stat-label">Brecha de Ing. Mecatrónicos</div>
+        </div>
+      </div>
+
+      <!-- CHARTS -->
+      <div class="chart-grid fade-in-up delay-1">
+        
+        <!-- Chart 1: Proyección de Demanda de Terrenos -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title"><i class="ph ph-map-trifold"></i> Zonificación: Demanda Espacial</div>
+              <div class="chart-desc">Saturación proyectada por sector industrial en Hectáreas</div>
+            </div>
+            <span class="badge-gold">Predictivo A5</span>
+          </div>
+          <canvas id="chartZonas" height="200"></canvas>
+          <div class="ai-insight">
+            <i class="ph ph-brain"></i>
+            <div><strong>Insight CIP:</strong> El algoritmo predice saturación en el Sector Norte para 2028. Es urgente recomendar a la Municipalidad nuevas redes de agua y electrificación de alta tensión.</div>
+          </div>
+        </div>
+
+        <!-- Chart 2: Brecha Laboral -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title"><i class="ph ph-users-three"></i> Brecha Laboral & Proveeduría</div>
+              <div class="chart-desc">Demanda extranjera vs Oferta de MIPYMEs verificadas actual</div>
+            </div>
+            <span class="badge-gold">Matchmaking</span>
+          </div>
+          <canvas id="chartBrechas" height="200"></canvas>
+          <div class="ai-insight">
+            <i class="ph ph-brain"></i>
+            <div><strong>Insight CIP:</strong> Alta demanda de ensamblaje robótico, pero solo hay 5 mypes locales. Recomendar articulación con la UNICA para actualizar malla curricular de mecatrónica.</div>
+          </div>
+        </div>
+
+        <!-- Chart 3: Cuellos de Botella del Estado -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title"><i class="ph ph-hourglass-high"></i> Process Mining: Estado Peruano</div>
+              <div class="chart-desc">Desviación en días de aprobación respecto a lo estipulado por ley</div>
+            </div>
+            <span class="badge-gold">Trazabilidad</span>
+          </div>
+          <canvas id="chartEstado" height="200"></canvas>
+          <div class="ai-insight">
+            <i class="ph ph-warning-circle" style="color:var(--danger);"></i>
+            <div><strong>Alerta CIP:</strong> El Certificado Ambiental de Produce demora 35% más de lo legal. Evidencia lista para remitir informe técnico al MINCETUR.</div>
+          </div>
+        </div>
+
+        <!-- Chart 4: Desgaste Logístico -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title"><i class="ph ph-truck"></i> Optimización de Infraestructura</div>
+              <div class="chart-desc">Tránsito de TEUs por vías y proyección mensual de mantenimiento</div>
+            </div>
+            <span class="badge-gold">Logística</span>
+          </div>
+          <canvas id="chartDesgaste" height="200"></canvas>
+          <div class="ai-insight">
+            <i class="ph ph-brain"></i>
+            <div><strong>Insight CIP:</strong> La Panamericana Norte (KM 80-100) excederá su capacidad de carga estática en 14 meses. Proponer bypass ferroviario justificado.</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script src="main.js"></script>
+  <script>
+    // Configuraciones globales ChartJS
+    Chart.defaults.color = '#94A3B8';
+    Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+    Chart.defaults.font.family = 'Inter';
+
+    // 1. Zonificación (Radar/Polar)
+    new Chart(document.getElementById('chartZonas'), {
+      type: 'radar',
+      data: {
+        labels: ['Sector Norte (Tech)', 'Sector Sur (Agro)', 'Sector Este (Ensamblaje)', 'Zona Portuaria', 'Zona Residencial'],
+        datasets: [{
+          label: 'Demanda Extranjera 2026',
+          data: [90, 45, 75, 85, 30],
+          backgroundColor: 'rgba(212,175,55,0.2)',
+          borderColor: '#D4AF37',
+          pointBackgroundColor: '#fff'
+        }, {
+          label: 'Oferta Hectáreas Actual',
+          data: [40, 80, 50, 60, 90],
+          backgroundColor: 'rgba(16,185,129,0.2)',
+          borderColor: '#10B981',
+          pointBackgroundColor: '#fff'
+        }]
+      },
+      options: { scales: { r: { angleLines: {color: 'rgba(255,255,255,0.1)'}, grid: {color: 'rgba(255,255,255,0.1)'} } } }
+    });
+
+    // 2. Brechas Laborales (Barra Doble)
+    new Chart(document.getElementById('chartBrechas'), {
+      type: 'bar',
+      data: {
+        labels: ['Automatización Industrial', 'Abogados Aduaneros', 'Construcción Civil', 'Soporte TI', 'Mantenimiento Naval'],
+        datasets: [{
+          label: 'Demanda (Puestos req.)',
+          data: [850, 120, 450, 600, 250],
+          backgroundColor: 'rgba(200,16,46,0.8)' // CIP Red
+        }, {
+          label: 'Oferta MYPE Validada',
+          data: [150, 400, 800, 200, 50],
+          backgroundColor: 'rgba(11,29,51,0.8)', // CIP Blue
+          borderColor: 'rgba(255,255,255,0.2)',
+          borderWidth: 1
+        }]
+      }
+    });
+
+    // 3. Process Mining Estado (Line chart area)
+    new Chart(document.getElementById('chartEstado'), {
+      type: 'line',
+      data: {
+        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+        datasets: [{
+          label: 'Desviación de Tiempo (Días Extras)',
+          data: [5, 8, 12, 10, 15, 20],
+          fill: true,
+          borderColor: '#EF4444',
+          backgroundColor: 'rgba(239,68,68,0.1)',
+          tension: 0.4
+        }]
+      }
+    });
+
+    // 4. Desgaste Logístico (Doughnut)
+    new Chart(document.getElementById('chartDesgaste'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Panamericana Norte', 'Vía Alterna Huaral', 'Pasamayo', 'Ferrovía (Proyectada)'],
+        datasets: [{
+          data: [65, 20, 10, 5],
+          backgroundColor: ['#C8102E', '#D4AF37', '#10B981', '#334155'],
+          borderWidth: 0
+        }]
+      },
+      options: { cutout: '75%' }
+    });
+  </script>
+</body>
+</html>

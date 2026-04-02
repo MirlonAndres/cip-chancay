@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Catálogo de Terrenos — Plataforma Inteligente Chancay</title>
+  <meta name="description" content="Explore terrenos verificados por el CIP en la Zona Especial de Desarrollo del Puerto de Chancay."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    .map-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      height: calc(100vh - 160px);
+      gap: 0;
+    }
+    #mapEl {
+      height: 100%;
+      background: var(--black);
+      z-index: 1;
+    }
+    .map-sidebar {
+      background: var(--black);
+      border-left: 1px solid rgba(201,162,74,0.15);
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .parcel-list {}
+    .parcel-item {
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .parcel-item:hover, .parcel-item.selected {
+      border-color: rgba(201,162,74,0.35);
+      background: rgba(201,162,74,0.06);
+    }
+    .parcel-item__header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+    .parcel-item__id { font-size:11px; color:var(--gray); font-weight:600; }
+    .parcel-item__name { font-weight:600; font-size:14px; margin-bottom:4px; }
+    .parcel-item__area { font-size:12px; color:var(--gray); }
+
+    /* Slide panel override for map page */
+    .slide-panel { width:420px; }
+    .panel-img {
+      width:100%;
+      height:180px;
+      object-fit:cover;
+      border-radius:var(--radius-sm);
+      margin-bottom:20px;
+    }
+    .panel-field { margin-bottom:14px; }
+    .panel-field__label { font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--gray); font-weight:600; margin-bottom:4px; }
+    .panel-field__value { font-size:15px; font-weight:600; }
+
+    /* Leaflet marker style */
+    .leaflet-popup-content-wrapper {
+      background: var(--black) !important;
+      border: 1px solid rgba(201,162,74,0.3) !important;
+      border-radius: var(--radius-sm) !important;
+      color: var(--black) !important;
+      box-shadow: var(--shadow-md) !important;
+    }
+    .leaflet-popup-tip { background: var(--black) !important; }
+    .leaflet-popup-content { font-family: 'IBM Plex Sans', sans-serif; font-size:13px; }
+
+    @media (max-width:860px) {
+      .map-layout { grid-template-columns:1fr; grid-template-rows:60vh auto; height:auto; }
+      .map-sidebar { height:auto; max-height:60vh; }
+      .slide-panel { width:100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="nav-toggle" id="navToggle"><i class="ph ph-list"></i></button>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar__logo">
+      <div class="sidebar__logo-mark"><span class="port-icon">⚓</span><div><h2>Chancay<br/>Inteligente</h2></div></div>
+      <p>Zona Especial de Desarrollo</p>
+    </div>
+    <div class="sidebar__nav">
+      <span class="sidebar__section-label">Principal</span>
+      <a class="sidebar__link" href="index.html"><span class="nav-icon"><i class="ph ph-house"></i></span> Inicio</a>
+      <span class="sidebar__section-label">Módulos</span>
+      <a class="sidebar__link" href="simulador.html"><span class="nav-icon"><i class="ph ph-calculator"></i></span> Simulador Fiscal</a>
+      <a class="sidebar__link active" href="terrenos.html"><span class="nav-icon"><i class="ph ph-map-pin"></i></span> Catálogo de Terrenos</a>
+      <a class="sidebar__link" href="tramites.html"><span class="nav-icon"><i class="ph ph-clipboard-text"></i></span> Gestor de Trámites</a>
+      <a class="sidebar__link" href="directorio.html"><span class="nav-icon"><i class="ph ph-buildings"></i></span> Red de Proveedores</a>
+      <a class="sidebar__link" href="logistica.html"><span class="nav-icon"><i class="ph ph-truck"></i></span> Control Logístico</a>
+    </div>
+    <div class="sidebar__cip"><strong>🏛️ Colegio de Ingenieros del Perú</strong> Plataforma oficial verificada</div>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <p class="section-eyebrow"><i class="ph ph-map-pin"></i> &nbsp;Módulo 02</p>
+      <h1 class="section-title">Catálogo de Terrenos Verificados</h1>
+      <p class="section-subtitle">Explore parcelas disponibles. Todos con sello de verificación del CIP — sin problemas legales ni invasores.</p>
+      <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+        <span class="badge-verified"><i class="ph ph-shield-check"></i> Terrenos Green Checked (Seguros)</span>
+        <span class="badge-gold"><i class="ph ph-buildings"></i> 18 parcelas disponibles</span>
+        <span style="background: rgba(200,16,46,0.1); color: #FC9292; border: 1px solid rgba(200,16,46,0.3); padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-chart-polar"></i> Prevención de Saturación (Data Lake)</span>
+      </div>
+    </div>
+
+    <div class="map-layout">
+      <div id="mapEl"></div>
+      <div class="map-sidebar">
+        <p style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);font-weight:600;margin-bottom:16px;">Parcelas disponibles</p>
+        <div class="parcel-list" id="parcelList"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SLIDE PANEL -->
+  <div class="panel-overlay" id="panelOverlay" onclick="closeSlidePanel()"></div>
+  <div class="slide-panel" id="slidePanel">
+    <button class="slide-panel__close" onclick="closeSlidePanel()"><i class="ph ph-x"></i></button>
+    <div id="panelContent"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="main.js"></script>
+  <script src="terrenos.js"></script>
+</body>
+</html>

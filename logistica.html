@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Control Logístico — Plataforma Inteligente Chancay</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"/>
+  <style>
+    .ship-tracker {
+      background: linear-gradient(135deg, var(--black), var(--navy-light));
+      border: 1px solid rgba(201,162,74,0.2);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+    .track-line {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 32px 0;
+      position: relative;
+    }
+    .track-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+    }
+    .track-node__dot {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 16px;
+      margin-bottom: 8px;
+      z-index: 1;
+      position: relative;
+    }
+    .track-node.done .track-node__dot  { background: var(--success); }
+    .track-node.active .track-node__dot{ background: var(--gold); box-shadow: 0 0 0 6px rgba(201,162,74,0.2); }
+    .track-node.next .track-node__dot  { background: rgba(255,255,255,0.1); border: 2px dashed rgba(255,255,255,0.2); }
+    .track-node__label { font-size: 11px; text-align: center; color: var(--gray); line-height: 1.3; }
+    .track-node.done .track-node__label, .track-node.active .track-node__label { color: var(--black); }
+    .track-connector {
+      height: 3px;
+      flex: 0.5;
+      background: rgba(255,255,255,0.1);
+      margin-bottom: 28px;
+    }
+    .track-connector.done { background: var(--success); }
+
+    .transport-card {
+      background: var(--black);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .transport-card:hover { border-color: rgba(201,162,74,0.3); }
+    .transport-icon {
+      width: 48px; height: 48px;
+      background: rgba(201,162,74,0.1);
+      border-radius: var(--radius-sm);
+      display: grid; place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width:640px) {
+      .track-line { flex-direction: column; align-items: flex-start; }
+      .track-connector { width: 3px; height: 24px; margin: 0 0 0 18.5px; flex: none; }
+      .track-node { flex-direction: row; gap: 12px; flex: none; width: 100%; align-items: flex-start; }
+      .track-node__dot { margin-bottom: 0; flex-shrink: 0; }
+      .track-node__label { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="nav-toggle" id="navToggle"><i class="ph ph-list"></i></button>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar__logo">
+      <div class="sidebar__logo-mark"><span class="port-icon">⚓</span><div><h2>Chancay<br/>Inteligente</h2></div></div>
+      <p>Zona Especial de Desarrollo</p>
+    </div>
+    <div class="sidebar__nav">
+      <span class="sidebar__section-label">Principal</span>
+      <a class="sidebar__link" href="index.html"><span class="nav-icon"><i class="ph ph-house"></i></span> Inicio</a>
+      <span class="sidebar__section-label">Módulos</span>
+      <a class="sidebar__link" href="simulador.html"><span class="nav-icon"><i class="ph ph-calculator"></i></span> Simulador Fiscal</a>
+      <a class="sidebar__link" href="terrenos.html"><span class="nav-icon"><i class="ph ph-map-pin"></i></span> Catálogo de Terrenos</a>
+      <a class="sidebar__link" href="tramites.html"><span class="nav-icon"><i class="ph ph-clipboard-text"></i></span> Gestor de Trámites</a>
+      <a class="sidebar__link" href="directorio.html"><span class="nav-icon"><i class="ph ph-buildings"></i></span> Red de Proveedores</a>
+      <a class="sidebar__link active" href="logistica.html"><span class="nav-icon"><i class="ph ph-truck"></i></span> Control Logístico</a>
+    </div>
+    <div class="sidebar__cip"><strong>🏛️ Colegio de Ingenieros del Perú</strong> Plataforma oficial verificada</div>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <p class="section-eyebrow"><i class="ph ph-truck"></i> &nbsp;Módulo 05</p>
+      <h1 class="section-title">Control Logístico en Tiempo Real</h1>
+      <p class="section-subtitle">Siga el estado de su carga en el Puerto de Chancay y coordine con transportistas locales.</p>
+    </div>
+
+    <div class="section">
+
+      <!-- LIVE STATS -->
+      <div class="grid-4" style="margin-bottom:32px;">
+        <div class="stat-card">
+          <div class="stat-card__number" style="color:var(--success);">3</div>
+          <div class="stat-card__label">Cargas liberadas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__number" style="color:var(--gold-light);">1</div>
+          <div class="stat-card__label">En aduana</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__number" style="color:var(--gray);">2</div>
+          <div class="stat-card__label">En espera</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,rgba(29,184,122,0.08),rgba(29,184,122,0.03));border-color:rgba(29,184,122,0.2);">
+          <div class="stat-card__number" style="color:var(--success);">98.2%</div>
+          <div class="stat-card__label">Eficiencia de despacho</div>
+        </div>
+      </div>
+
+      <!-- TRACKER CARD -->
+      <div class="ship-tracker">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
+          <div>
+            <p class="section-eyebrow" style="margin-bottom:4px;">Carga activa — seguimiento en vivo</p>
+            <h3 style="font-family:var(--font-display);font-size:20px;">Contenedor TCKU-4891235 · Electrónica Industrial</h3>
+          </div>
+          <span class="badge-gold">⟳ En aduana ZEEP</span>
+        </div>
+        <div style="font-size:13px;color:var(--gray);">Origen: Shanghái (Yangshan) · Naviera: COSCO · ETA: 08 Mar 2026</div>
+
+        <!-- Track line -->
+        <div class="track-line">
+          <div class="track-node done">
+            <div class="track-node__dot">✓</div>
+            <div class="track-node__label">Zarpó<br/>Shanghái<br/><span style="color:var(--success);font-weight:600;">12 Feb</span></div>
+          </div>
+          <div class="track-connector done"></div>
+          <div class="track-node done">
+            <div class="track-node__dot">✓</div>
+            <div class="track-node__label">Llegó<br/>Puerto Chancay<br/><span style="color:var(--success);font-weight:600;">03 Mar</span></div>
+          </div>
+          <div class="track-connector done"></div>
+          <div class="track-node active">
+            <div class="track-node__dot">🔍</div>
+            <div class="track-node__label">Inspección<br/>Aduanera<br/><span style="color:var(--gold);font-weight:600;">En curso</span></div>
+          </div>
+          <div class="track-connector"></div>
+          <div class="track-node next">
+            <div class="track-node__dot">📋</div>
+            <div class="track-node__label">Liberación<br/>SUNAT<br/><span style="color:var(--gray);">~06 Mar</span></div>
+          </div>
+          <div class="track-connector"></div>
+          <div class="track-node next">
+            <div class="track-node__dot">🚛</div>
+            <div class="track-node__label">Entrega<br/>en almacén<br/><span style="color:var(--gray);">~08 Mar</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALL SHIPMENTS TABLE -->
+      <div class="card card--gold-border" style="margin-bottom:32px;overflow-x:auto;">
+        <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:20px;">Todas mis cargas</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Contenedor</th>
+              <th>Descripción</th>
+              <th>Origen</th>
+              <th>ETA</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:600;">TCKU-4891235</td>
+              <td>Electrónica Industrial</td>
+              <td>Shanghái</td>
+              <td>08 Mar</td>
+              <td><span class="status-pill customs">En aduana</span></td>
+              <td><button class="btn-outline" style="padding:6px 14px;font-size:12px;">Seguir</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">MSCU-7723401</td>
+              <td>Maquinaria para manufactura</td>
+              <td>Hamburgo</td>
+              <td>15 Mar</td>
+              <td><span class="status-pill waiting">En espera</span></td>
+              <td><button class="btn-outline" style="padding:6px 14px;font-size:12px;">Seguir</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">COSU-3310982</td>
+              <td>Componentes electrónicos</td>
+              <td>Busan</td>
+              <td>22 Mar</td>
+              <td><span class="status-pill waiting">En espera</span></td>
+              <td><button class="btn-outline" style="padding:6px 14px;font-size:12px;">Seguir</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">HLCU-1180047</td>
+              <td>Textiles industriales</td>
+              <td>Hong Kong</td>
+              <td>01 Mar</td>
+              <td><span class="status-pill released">Liberado ✓</span></td>
+              <td><button class="btn-outline" style="padding:6px 14px;font-size:12px;">Comprobante</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">YMLU-8821003</td>
+              <td>Acero estructural</td>
+              <td>Tokio</td>
+              <td>26 Feb</td>
+              <td><span class="status-pill released">Liberado ✓</span></td>
+              <td><button class="btn-outline" style="padding:6px 14px;font-size:12px;">Comprobante</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">APLU-9938812</td>
+              <td>Equipos de refrigeración</td>
+              <td>Ningbo</td>
+              <td>14 Feb</td>
+              <td><span class="status-pill released">Liberado ✓</span></td>
+              <td><button class="btn-outline" style="padding:6px 14px;font-size:12px;">Comprobante</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TRANSPORTISTAS -->
+      <p class="section-eyebrow" style="margin-bottom:16px;">Transportistas locales disponibles</p>
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:700px;">
+        <div class="transport-card">
+          <div class="transport-icon">🚛</div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:14px;">LogiRápido Peru S.A.C.</div>
+            <div style="font-size:12px;color:var(--gray);">Chancay → Lima / Huaral · Flota: 12 camiones · GPS en tiempo real</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stars" style="font-size:12px;">★★★★★</div>
+            <button class="btn-primary" style="margin-top:6px;padding:7px 14px;font-size:12px;">Contratar</button>
+          </div>
+        </div>
+        <div class="transport-card">
+          <div class="transport-icon">🚢</div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:14px;">Puerto Express E.I.R.L.</div>
+            <div style="font-size:12px;color:var(--gray);">Transporte de carga pesada · Grúas disponibles · Cobertura nacional</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stars" style="font-size:12px;">★★★★☆</div>
+            <button class="btn-primary" style="margin-top:6px;padding:7px 14px;font-size:12px;">Contratar</button>
+          </div>
+        </div>
+        <div class="transport-card">
+          <div class="transport-icon">✈️</div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:14px;">AirCargo Lima S.A.</div>
+            <div style="font-size:12px;color:var(--gray);">Urgente y carga especial · Chancay → Aeropuerto Internacional · 2h</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stars" style="font-size:12px;">★★★★★</div>
+            <button class="btn-primary" style="margin-top:6px;padding:7px 14px;font-size:12px;">Contratar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="border-top:1px solid rgba(255,255,255,0.07);padding:32px 48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;background:var(--black);">
+      <div style="font-size:12px;color:var(--gray);line-height:1.8;">
+        <div style="color:var(--black);font-weight:600;">Plataforma Inteligente Chancay</div>
+        <div>ZEEP Chancay · Avalada por el Colegio de Ingenieros del Perú</div>
+        <div style="margin-top:8px;">
+          <a href="#" style="color:var(--gold);margin-right:12px;">Términos</a>
+          <a href="#" style="color:var(--gold);margin-right:12px;">Privacidad</a>
+          <a href="mailto:soporte@chancay.gob.pe" style="color:var(--gold);">soporte@chancay.gob.pe</a>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <span style="padding:7px 14px;background:rgba(255,255,255,0.06);border-radius:6px;font-size:13px;cursor:pointer;">🌐 ES</span>
+        <span style="padding:7px 14px;background:rgba(255,255,255,0.06);border-radius:6px;font-size:13px;cursor:pointer;">EN</span>
+        <span style="padding:7px 14px;background:rgba(255,255,255,0.06);border-radius:6px;font-size:13px;cursor:pointer;">中文</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>

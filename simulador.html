@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulador Fiscal — Plataforma Inteligente Chancay</title>
+  <meta name="description" content="Simule su ahorro fiscal al operar en la Zona Especial de Desarrollo del Puerto de Chancay. 0% aranceles, 0% impuestos."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 40px;
+    }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .step__num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step.done .step__num     { background: var(--success); color: var(--black); }
+    .step.active .step__num   { background: var(--gold); color: var(--black); }
+    .step.pending .step__num  { background: rgba(255,255,255,0.1); color: var(--gray); }
+    .step.active span         { color: var(--black); }
+    .step.done span, .step.pending span { color: var(--gray); }
+    .step-line {
+      flex: 1; height: 2px;
+      background: rgba(28,28,28,0.05);
+      margin: 0 12px;
+    }
+    .step-line.done { background: var(--success); }
+
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+
+    .results-panel { display: none; }
+    .results-panel.show { display: block; }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .comp-card {
+      border-radius: var(--radius-md);
+      padding: 28px;
+    }
+    .comp-card.normal {
+      background: rgba(232,68,68,0.08);
+      border: 1px solid rgba(232,68,68,0.2);
+    }
+    .comp-card.zeep {
+      background: rgba(29,184,122,0.08);
+      border: 1px solid rgba(29,184,122,0.25);
+    }
+    .comp-card__label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .comp-card.normal .comp-card__label { color: var(--danger); }
+    .comp-card.zeep  .comp-card__label { color: var(--success); }
+    .comp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(28,28,28,0.03);
+      font-size: 13px;
+    }
+    .comp-row:last-child { border-bottom: none; }
+    .comp-row__name { color: var(--gray); }
+    .comp-row__val  { font-weight: 600; }
+
+    .saving-banner {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .saving-banner__label {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(10,22,40,0.7);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .saving-banner__amount {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 8vw, 80px);
+      font-weight: 900;
+      color: var(--black);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .saving-banner__sub {
+      font-size: 16px;
+      color: rgba(10,22,40,0.65);
+      font-weight: 500;
+    }
+    .roi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .comparison-grid, .roi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="nav-toggle" id="navToggle"><i class="ph ph-list"></i></button>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar__logo">
+      <div class="sidebar__logo-mark">
+        <span class="port-icon">⚓</span>
+        <div><h2>Chancay<br/>Inteligente</h2></div>
+      </div>
+      <p>Zona Especial de Desarrollo</p>
+    </div>
+    <div class="sidebar__nav">
+      <span class="sidebar__section-label">Principal</span>
+      <a class="sidebar__link" href="index.html"><span class="nav-icon"><i class="ph ph-house"></i></span> Inicio</a>
+      <span class="sidebar__section-label">Módulos</span>
+      <a class="sidebar__link active" href="simulador.html"><span class="nav-icon"><i class="ph ph-calculator"></i></span> Simulador Fiscal</a>
+      <a class="sidebar__link" href="terrenos.html"><span class="nav-icon"><i class="ph ph-map-pin"></i></span> Catálogo de Terrenos</a>
+      <a class="sidebar__link" href="tramites.html"><span class="nav-icon"><i class="ph ph-clipboard-text"></i></span> Gestor de Trámites</a>
+      <a class="sidebar__link" href="directorio.html"><span class="nav-icon"><i class="ph ph-buildings"></i></span> Red de Proveedores</a>
+      <a class="sidebar__link" href="logistica.html"><span class="nav-icon"><i class="ph ph-truck"></i></span> Control Logístico</a>
+    </div>
+    <div class="sidebar__cip"><strong>🏛️ Colegio de Ingenieros del Perú</strong> Plataforma oficial verificada</div>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <p class="section-eyebrow"><i class="ph ph-calculator"></i> &nbsp;Módulo 01</p>
+      <h1 class="section-title">Simulador de Viabilidad Fiscal</h1>
+      <p class="section-subtitle">Ingrese sus datos financieros y vea en segundos cuánto ahorrará operando desde la ZEEP Chancay.</p>
+      <div style="margin-top: 16px; padding: 12px 16px; background: rgba(212,175,55,0.1); border-left: 3px solid var(--gold); border-radius: 4px; font-size: 13px; color: var(--white);">
+        <i class="ph ph-info"></i> <strong>Minería de Datos:</strong> Los datos ingresados alimentan de forma anónima estadísticamente los algoritmos predictivos del Data Lake del CIP.
+      </div>
+    </div>
+
+    <div class="section">
+      <div id="formPanel" style="max-width:680px;">
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+          <div class="step active" id="step-dot-1">
+            <div class="step__num">1</div><span>Capital</span>
+          </div>
+          <div class="step-line" id="step-line-1"></div>
+          <div class="step pending" id="step-dot-2">
+            <div class="step__num">2</div><span>Costos</span>
+          </div>
+          <div class="step-line" id="step-line-2"></div>
+          <div class="step pending" id="step-dot-3">
+            <div class="step__num">3</div><span>Ventas</span>
+          </div>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="form-step active" id="step-1">
+          <h2 style="font-family:var(--font-display);font-size:22px;margin-bottom:24px;">¿Cuál es su capital de inversión inicial?</h2>
+          <div class="form-group">
+            <label class="form-label">Capital inicial (USD)</label>
+            <input type="number" id="inp-capital" class="form-control" placeholder="Ej: 5000000" min="100000"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sector de actividad</label>
+            <select id="inp-sector" class="form-control">
+              <option value="manufactura">Manufactura / Producción</option>
+              <option value="logistica">Logística y almacenamiento</option>
+              <option value="tech">Tecnología y telecomunicaciones</option>
+              <option value="comercio">Comercio internacional</option>
+              <option value="agroexport">Agroindustria y exportación</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="nextStep(2)" style="margin-top:8px;">
+            Continuar <i class="ph ph-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="form-step" id="step-2">
+          <h2 style="font-family:var(--font-display);font-size:22px;margin-bottom:24px;">Estime sus costos operativos anuales</h2>
+          <div class="form-group">
+            <label class="form-label">Costo de personal anual (USD)</label>
+            <input type="number" id="inp-personal" class="form-control" placeholder="Ej: 800000" min="0"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Importaciones / insumos anuales (USD)</label>
+            <input type="number" id="inp-import" class="form-control" placeholder="Ej: 1200000" min="0"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Otros costos operativos (USD)</label>
+            <input type="number" id="inp-otros" class="form-control" placeholder="Ej: 400000" min="0"/>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:8px;">
+            <button class="btn-outline" onclick="nextStep(1)"><i class="ph ph-arrow-left"></i> Atrás</button>
+            <button class="btn-primary" onclick="nextStep(3)">Continuar <i class="ph ph-arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="form-step" id="step-3">
+          <h2 style="font-family:var(--font-display);font-size:22px;margin-bottom:24px;">Proyección de ventas anuales</h2>
+          <div class="form-group">
+            <label class="form-label">Ventas anuales estimadas (USD)</label>
+            <input type="number" id="inp-ventas" class="form-control" placeholder="Ej: 4000000" min="0"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valor de exportaciones anuales (USD)</label>
+            <input type="number" id="inp-export" class="form-control" placeholder="Ej: 2500000" min="0"/>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:8px;">
+            <button class="btn-outline" onclick="nextStep(2)"><i class="ph ph-arrow-left"></i> Atrás</button>
+            <button class="btn-cta" onclick="calcular()">
+              <i class="ph ph-chart-bar"></i> Calcular mi ahorro fiscal
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RESULTS -->
+      <div class="results-panel" id="resultsPanel">
+        <div class="saving-banner">
+          <div class="saving-banner__label">Ahorro total anual estimado</div>
+          <div class="saving-banner__amount" id="res-ahorro">$0</div>
+          <div class="saving-banner__sub">Operando desde la ZEEP Chancay vs. régimen tributario normal</div>
+        </div>
+
+        <div class="roi-grid" style="margin-bottom:32px;">
+          <div class="stat-card">
+            <div class="stat-card__number" id="res-roi">0%</div>
+            <div class="stat-card__label">Incremento en ROI</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__number">0%</div>
+            <div class="stat-card__label">Aranceles de importación</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__number">0%</div>
+            <div class="stat-card__label">Impuesto a la renta ZEEP</div>
+          </div>
+        </div>
+
+        <div class="comparison-grid">
+          <div class="comp-card normal">
+            <div class="comp-card__label">⚠ Régimen Normal</div>
+            <div class="comp-row"><span class="comp-row__name">Impuesto a la Renta (29.5%)</span><span class="comp-row__val text-red" id="normal-ir">—</span></div>
+            <div class="comp-row"><span class="comp-row__name">Aranceles Importación (6%)</span><span class="comp-row__val" id="normal-ar">—</span></div>
+            <div class="comp-row"><span class="comp-row__name">IGV (18%)</span><span class="comp-row__val" id="normal-igv">—</span></div>
+            <div class="comp-row" style="border-top:1px solid rgba(232,68,68,0.3);margin-top:8px;padding-top:12px;">
+              <span class="comp-row__name" style="font-weight:700;color:var(--black);">Total impuestos</span>
+              <span class="comp-row__val" style="color:var(--danger);font-size:18px;" id="normal-total">—</span>
+            </div>
+          </div>
+          <div class="comp-card zeep">
+            <div class="comp-card__label">✓ ZEEP Chancay</div>
+            <div class="comp-row"><span class="comp-row__name">Impuesto a la Renta</span><span class="comp-row__val" style="color:var(--success);">$0</span></div>
+            <div class="comp-row"><span class="comp-row__name">Aranceles Importación</span><span class="comp-row__val" style="color:var(--success);">$0</span></div>
+            <div class="comp-row"><span class="comp-row__name">IGV Exportaciones</span><span class="comp-row__val" style="color:var(--success);">$0</span></div>
+            <div class="comp-row" style="border-top:1px solid rgba(29,184,122,0.3);margin-top:8px;padding-top:12px;">
+              <span class="comp-row__name" style="font-weight:700;color:var(--black);">Total impuestos</span>
+              <span class="comp-row__val" style="color:var(--success);font-size:18px;">$0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card--gold-border" style="margin-bottom:32px;">
+          <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:20px;">Comparativa visual</h3>
+          <canvas id="myChart" style="max-height:280px;"></canvas>
+        </div>
+
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <a href="terrenos.html" class="btn-cta"><i class="ph ph-map-pin"></i> Ver terrenos disponibles</a>
+          <button class="btn-outline" onclick="resetSim()"><i class="ph ph-arrow-counter-clockwise"></i> Nueva simulación</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+  <script src="simulador.js"></script>
+</body>
+</html>

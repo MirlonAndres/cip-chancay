@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portal MIPYME — Plataforma Chancay</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"/>
+  <style>
+    .opp-card {
+      background: var(--dark-mid);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all var(--transition);
+    }
+    .opp-card:hover {
+      border-color: rgba(220,38,38,0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .opp-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--white); }
+    .opp-info p { font-size: 13px; color: var(--gray-light); margin-bottom: 12px; }
+    .opp-meta { display: flex; gap: 16px; font-size: 12px; color: var(--gray); font-weight: 600; }
+    .opp-meta span { display: flex; align-items: center; gap: 4px; }
+    .opp-meta i { font-size: 14px; }
+    .opp-actions { display: flex; gap: 12px; align-items: center; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+    <i class="ph ph-list"></i>
+  </button>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar__logo">
+      <div class="sidebar__logo-mark">
+        <span class="port-icon"><i class="ph ph-storefront"></i></span>
+        <div>
+          <h2>Mi Empresa</h2>
+        </div>
+      </div>
+      <p>Perfil MIPYME</p>
+    </div>
+    <div class="sidebar__nav">
+      <span class="sidebar__section-label">Oportunidades</span>
+      <a class="sidebar__link active" href="panel-proveedor.html">
+        <span class="nav-icon"><i class="ph ph-handshake"></i></span> Licitaciones Extranjeras
+      </a>
+      <a class="sidebar__link" href="#">
+        <span class="nav-icon"><i class="ph ph-certificate"></i></span> Certificación CIP
+      </a>
+      <span class="sidebar__section-label">Sistema</span>
+      <a class="sidebar__link" href="index.html" onclick="localStorage.clear()">
+        <span class="nav-icon"><i class="ph ph-sign-out"></i></span> Salir al Switcher
+      </a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <header class="page-header">
+      <div class="section-eyebrow">Comercio Inclusivo (Matchmaking)</div>
+      <h1 class="section-title">Emprende con el Mundo</h1>
+      <p class="section-subtitle">Visualiza requerimientos en tiempo real de inversores asiáticos y europeos que se instalarán en la ZEEP Chancay. Conecta directamente gracias al algoritmo automatizado.</p>
+    </header>
+
+    <section class="section">
+      <div class="badge-verified" style="margin-bottom: 24px;">
+        <i class="ph ph-shield-check"></i> Empresa verificada fiscalmente (SUNAT) y técnicamente (CIP)
+      </div>
+
+      <!-- Oportunidades List -->
+      <div class="opp-card fade-in-up">
+        <div class="opp-info">
+          <h3>Soporte Mecatrónico y Ensamblaje</h3>
+          <p>Gigante asiático de tecnología requiere empresa peruana capaz de proveer mantenimiento a brazos robóticos nivel 2.</p>
+          <div class="opp-meta">
+            <span><i class="ph ph-buildings"></i> Corp. Tecnológica Asiática</span>
+            <span><i class="ph ph-coins"></i> +$250,000 anuales</span>
+            <span style="color:var(--success);"><i class="ph ph-trend-up"></i> Alta afinidad (95%)</span>
+          </div>
+        </div>
+        <div class="opp-actions">
+          <button class="btn-primary">Postular</button>
+        </div>
+      </div>
+
+      <div class="opp-card fade-in-up delay-1">
+        <div class="opp-info">
+          <h3>Asesoría Legal Aduanera</h3>
+          <p>Firma de logística internacional busca estudio de abogados con experiencia en Zonas Económicas Especiales.</p>
+          <div class="opp-meta">
+            <span><i class="ph ph-buildings"></i> Naviera Europea</span>
+            <span><i class="ph ph-coins"></i> Retainer Mensual</span>
+            <span style="color:var(--success);"><i class="ph ph-trend-up"></i> Afinidad (88%)</span>
+          </div>
+        </div>
+        <div class="opp-actions">
+          <button class="btn-primary">Postular</button>
+        </div>
+      </div>
+
+      <div class="opp-card fade-in-up delay-2">
+        <div class="opp-info">
+          <h3>Servicios de Construcción de Naves Industriales</h3>
+          <p>Construcción de almacenes logísticos de 10,000m2 en el Sector Norte de la ZEEP.</p>
+          <div class="opp-meta">
+            <span><i class="ph ph-buildings"></i> Fondo de Inversión Global</span>
+            <span><i class="ph ph-coins"></i> Licitación Mayor</span>
+            <span><i class="ph ph-trend-up"></i> Afinidad (60%)</span>
+          </div>
+        </div>
+        <div class="opp-actions">
+          <button class="btn-primary">Postular</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 40px; padding: 24px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius-md); font-size: 13px; color: var(--gray-light);">
+        <strong>Nota Analítica CIP:</strong> Tu perfil empresarial tiene alta demanda en servicios tecnológicos. Actualizar tus certificaciones en ISO y estándares logísticos te dará prioridad en los algoritmos de matchmaking.
+      </div>
+    </section>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>

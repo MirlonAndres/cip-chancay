@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestor de Trámites — Plataforma Inteligente Chancay</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"/>
+  <style>
+    .lawyer-card {
+      background: var(--black);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: all var(--transition);
+    }
+    .lawyer-card:hover { border-color: rgba(201,162,74,0.3); }
+    .lawyer-avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 2px solid rgba(201,162,74,0.3);
+    }
+    .filter-pills { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+    .filter-pill {
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--gray);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .filter-pill.active, .filter-pill:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201,162,74,0.08);
+    }
+    .permit-overview {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    @media (max-width:768px) {
+      .permit-overview { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="nav-toggle" id="navToggle"><i class="ph ph-list"></i></button>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar__logo">
+      <div class="sidebar__logo-mark"><span class="port-icon">⚓</span><div><h2>Chancay<br/>Inteligente</h2></div></div>
+      <p>Zona Especial de Desarrollo</p>
+    </div>
+    <div class="sidebar__nav">
+      <span class="sidebar__section-label">Principal</span>
+      <a class="sidebar__link" href="index.html"><span class="nav-icon"><i class="ph ph-house"></i></span> Inicio</a>
+      <span class="sidebar__section-label">Módulos</span>
+      <a class="sidebar__link" href="simulador.html"><span class="nav-icon"><i class="ph ph-calculator"></i></span> Simulador Fiscal</a>
+      <a class="sidebar__link" href="terrenos.html"><span class="nav-icon"><i class="ph ph-map-pin"></i></span> Catálogo de Terrenos</a>
+      <a class="sidebar__link active" href="tramites.html"><span class="nav-icon"><i class="ph ph-clipboard-text"></i></span> Gestor de Trámites</a>
+      <a class="sidebar__link" href="directorio.html"><span class="nav-icon"><i class="ph ph-buildings"></i></span> Red de Proveedores</a>
+      <a class="sidebar__link" href="logistica.html"><span class="nav-icon"><i class="ph ph-truck"></i></span> Control Logístico</a>
+    </div>
+    <div class="sidebar__cip"><strong>🏛️ Colegio de Ingenieros del Perú</strong> Plataforma oficial verificada</div>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <p class="section-eyebrow"><i class="ph ph-clipboard-text"></i> &nbsp;Módulo 03</p>
+      <h1 class="section-title">Gestor de Trámites Gubernamentales</h1>
+      <p class="section-subtitle">Siga el avance de sus permisos en tiempo real y conecte con despachos de abogados especializados.</p>
+    </div>
+
+    <!-- PERMIT OVERVIEW -->
+    <div class="section" style="padding-bottom:0;">
+      <div class="permit-overview">
+        <div class="stat-card">
+          <div class="stat-card__number" style="color:var(--success);">2</div>
+          <div class="stat-card__label">Permisos aprobados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__number" style="color:var(--gold-light);">1</div>
+          <div class="stat-card__label">En proceso</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__number" style="color:var(--gray);">2</div>
+          <div class="stat-card__label">Pendientes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__number">48h</div>
+          <div class="stat-card__label">Tiempo prom. siguiente paso</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="section" style="padding-top:0;">
+      <div class="module-tabs" style="margin-top:0;margin-bottom:40px;">
+        <button class="module-tab active" onclick="switchTab(this,'tab-timeline')">Línea de tiempo</button>
+        <button class="module-tab" onclick="switchTab(this,'tab-abogados')">Despachos legales</button>
+      </div>
+
+      <!-- TIMELINE TAB -->
+      <div id="tab-timeline">
+        <div style="max-width:700px;">
+          <div class="timeline">
+
+            <div class="timeline-item">
+              <div class="timeline-dot done">✓</div>
+              <div class="card card--gold-border" style="margin-bottom:0;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                  <div>
+                    <div class="timeline-title">RUC — Registro Único de Contribuyentes</div>
+                    <div class="timeline-date">Aprobado el 20 Feb 2026 · SUNAT</div>
+                  </div>
+                  <span class="badge-verified">✓ Completo</span>
+                </div>
+                <div class="progress-track" style="margin-top:16px;">
+                  <div class="progress-fill" style="width:100%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot done">✓</div>
+              <div class="card card--gold-border">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                  <div>
+                    <div class="timeline-title">Licencia de Funcionamiento Municipal</div>
+                    <div class="timeline-date">Aprobado el 27 Feb 2026 · Mun. Chancay</div>
+                  </div>
+                  <span class="badge-verified">✓ Completo</span>
+                </div>
+                <div class="progress-track" style="margin-top:16px;">
+                  <div class="progress-fill" style="width:100%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot active">→</div>
+              <div class="card" style="border-color:rgba(201,162,74,0.4);">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                  <div>
+                    <div class="timeline-title">Certificado de Impacto Ambiental (EIA)</div>
+                    <div class="timeline-date">En revisión · SENACE · Ingresado 02 Mar 2026</div>
+                  </div>
+                  <span class="badge-gold">⟳ En proceso</span>
+                </div>
+                <div class="progress-track" style="margin-top:16px;">
+                  <div class="progress-fill" style="width:65%;"></div>
+                </div>
+                <div style="font-size:12px;color:var(--gray);margin-top:8px;">65% completado · Estimado: 04 Mar 2026</div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot pending"></div>
+              <div class="card" style="opacity:0.6;">
+                <div class="timeline-title">Permiso de Construcción — Ministerio de Vivienda</div>
+                <div class="timeline-date">Pendiente aprobación previa del EIA</div>
+                <div class="progress-track" style="margin-top:12px;">
+                  <div class="progress-fill" style="width:0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot pending"></div>
+              <div class="card" style="opacity:0.6;">
+                <div class="timeline-title">Autorización de Operación — ZEEP Chancay</div>
+                <div class="timeline-date">Pendiente — último paso antes de inicio de operaciones</div>
+                <div class="progress-track" style="margin-top:12px;">
+                  <div class="progress-fill" style="width:0%;"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ABOGADOS TAB -->
+      <div id="tab-abogados" style="display:none;">
+        <div class="filter-pills">
+          <span class="filter-pill active">Todos</span>
+          <span class="filter-pill">Derecho societario</span>
+          <span class="filter-pill">Aduanas y comercio ext.</span>
+          <span class="filter-pill">Derecho ambiental</span>
+          <span class="filter-pill">Inversión extranjera</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;max-width:700px;">
+
+          <div class="lawyer-card">
+            <img class="lawyer-avatar" src="https://i.pravatar.cc/150?img=11" alt="Dra. Carla Méndez"/>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <div style="font-weight:700;font-size:15px;">Dra. Carla Méndez Ríos</div>
+                  <div style="font-size:12px;color:var(--gray);">Estudio Méndez & Asociados · Lima</div>
+                </div>
+                <span class="badge-verified">✓ CIP verificada</span>
+              </div>
+              <div class="stars" style="margin:8px 0;">★★★★★</div>
+              <div style="font-size:12px;color:var(--gray);margin-bottom:12px;">Especialidad: Derecho societario · Inversión extranjera · 15 años de experiencia</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-primary" style="font-size:12px;padding:9px 16px;">Contactar</button>
+                <button class="btn-outline" style="font-size:12px;padding:9px 16px;">Ver perfil</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lawyer-card">
+            <img class="lawyer-avatar" src="https://i.pravatar.cc/150?img=32" alt="Dr. Roberto Sánchez"/>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <div style="font-weight:700;font-size:15px;">Dr. Roberto Sánchez Farfán</div>
+                  <div style="font-size:12px;color:var(--gray);">Sánchez Legal Peru · Huaral</div>
+                </div>
+                <span class="badge-verified">✓ CIP verificado</span>
+              </div>
+              <div class="stars" style="margin:8px 0;">★★★★☆</div>
+              <div style="font-size:12px;color:var(--gray);margin-bottom:12px;">Especialidad: Aduanas · Comercio exterior · Derecho portuario · 12 años</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-primary" style="font-size:12px;padding:9px 16px;">Contactar</button>
+                <button class="btn-outline" style="font-size:12px;padding:9px 16px;">Ver perfil</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lawyer-card">
+            <img class="lawyer-avatar" src="https://i.pravatar.cc/150?img=45" alt="Dra. Andrea Vilca"/>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <div style="font-weight:700;font-size:15px;">Dra. Andrea Vilca Torres</div>
+                  <div style="font-size:12px;color:var(--gray);">Estudio Ambiental Perú S.A.C. · Lima</div>
+                </div>
+                <span class="badge-verified">✓ CIP verificada</span>
+              </div>
+              <div class="stars" style="margin:8px 0;">★★★★★</div>
+              <div style="font-size:12px;color:var(--gray);margin-bottom:12px;">Especialidad: Derecho ambiental · EIA · Certificaciones SENACE · 10 años</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-primary" style="font-size:12px;padding:9px 16px;">Contactar</button>
+                <button class="btn-outline" style="font-size:12px;padding:9px 16px;">Ver perfil</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+  <script>
+    function switchTab(btn, tabId) {
+      document.querySelectorAll('.module-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['tab-timeline','tab-abogados'].forEach(id => {
+        document.getElementById(id).style.display = id === tabId ? 'block' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

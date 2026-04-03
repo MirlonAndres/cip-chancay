@@ -239,11 +239,11 @@
   <div class="top-nav fade-in-up">
     <!-- Language Dropdown -->
     <div class="dropdown">
-      <button class="dropbtn"><i class="ph ph-globe"></i> Español <i class="ph ph-caret-down" style="font-size:10px; margin-left:4px;"></i></button>
+      <button class="dropbtn" id="langBtn"><i class="ph ph-globe"></i> Español <i class="ph ph-caret-down" style="font-size:10px; margin-left:4px;"></i></button>
       <div class="dropdown-content">
-        <a href="#"><span style="font-size: 10px; font-weight:700; color:var(--gray); width: 16px;">ES</span> <span style="color:var(--white);">Español</span></a>
-        <a href="#"><span style="font-size: 10px; font-weight:700; color:var(--gray); width: 16px;">CN</span> 中文</a>
-        <a href="#"><span style="font-size: 10px; font-weight:700; color:var(--gray); width: 16px;">US</span> English</a>
+        <a href="#" onclick="setLanguage('es')"><span style="font-size: 10px; font-weight:700; color:var(--gray); width: 16px;">ES</span> <span style="color:var(--white);">Español</span></a>
+        <a href="#" onclick="setLanguage('cn')"><span style="font-size: 10px; font-weight:700; color:var(--gray); width: 16px;">CN</span> 中文</a>
+        <a href="#" onclick="setLanguage('en')"><span style="font-size: 10px; font-weight:700; color:var(--gray); width: 16px;">US</span> English</a>
       </div>
     </div>
     
@@ -268,11 +268,13 @@
       <div class="hero-text fade-in-up">
         <div class="cip-badge"><i class="ph ph-shield-check"></i> Seguridad Jurídica avalada por el CIP</div>
         <img src="https://www.cip.org.pe/wp-content/uploads/2022/10/logo-web.png" alt="Logo Profesional CIP" style="max-height: 48px; object-fit: contain; margin-bottom: 24px;">
-        <h1>Descubre la rentabilidad del futuro en <span style="color:var(--gold);">Chancay</span></h1>
-        <p>Calcula tu impacto financiero al operar desde la Zona Especial de Desarrollo. Trámites rápidos, proveedores locales y 0% en impuestos.</p>
-        <button class="btn-cta btn-shine-effect" style="position: relative; z-index: 50; margin-top: 16px;" onclick="document.getElementById('gateway').scrollIntoView({behavior:'smooth'})">
-          Elegir Chancay: El Hub del Futuro <i class="ph ph-arrow-down"></i>
-        </button>
+        <h1 id="heroH1">Descubre la rentabilidad del futuro en <span style="color:var(--gold);">Chancay</span></h1>
+        <p id="heroSub">Calcula tu impacto financiero al operar desde la Zona Especial de Desarrollo. Trámites rápidos, proveedores locales y 0% en impuestos.</p>
+        <div style="margin-top: 40px; position: relative; z-index: 50;">
+          <button id="btnCTA" class="btn-cta btn-shine-effect" onclick="document.getElementById('gateway').scrollIntoView({behavior:'smooth'})">
+            Iniciar Plataforma <i class="ph ph-arrow-down"></i>
+          </button>
+        </div>
       </div>
 
       <div class="quick-simulator fade-in-up delay-1">
@@ -305,11 +307,6 @@
           <div style="font-size: 36px; font-weight: 900; color: var(--gold);" id="valAhorro">
             <span style="font-size: 20px;">$</span>2,614,000
           </div>
-        </div>
-        
-        <div style="margin-top: 16px; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; font-size: 10.5px; color: var(--gray-light); text-align: left; line-height: 1.5;">
-          <strong>Nota:</strong> Arancel 6% sobre valor CIF (0% aplica a bienes chinos vía TLC Perú-China). IVA 19% sobre (CIF + Arancel).<br/>
-          <em style="color: #FC9292;">*Las tarifas portuarias son adicionales (ej: recepción de contenedor ~US$100-300/TEU, almacenamiento US$90-450/box/día) y no son exenciones fiscales.</em>
         </div>
       </div>
     </div>
@@ -379,6 +376,36 @@
       valChile.textContent = '-' + new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(impuestosChile);
       valAhorro.innerHTML = `<span style="font-size: 20px;">$</span>${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(impuestosChile)}`;
     });
+
+    // Translation Logic Demo
+    function setLanguage(lang) {
+      const texts = {
+        'es': {
+          heroH1: 'Descubre la rentabilidad del futuro en <span style="color:var(--gold);">Chancay</span>',
+          heroSub: 'Calcula tu impacto financiero al operar desde la Zona Especial de Desarrollo. Trámites rápidos, proveedores locales y 0% en impuestos.',
+          btnCTA: 'Iniciar Plataforma <i class="ph ph-arrow-down"></i>'
+        },
+        'en': {
+          heroH1: 'Discover the profitability of the future in <span style="color:var(--gold);">Chancay</span>',
+          heroSub: 'Calculate your financial impact when operating from the Special Development Zone. Fast procedures, local suppliers, and 0% taxes.',
+          btnCTA: 'Start Platform <i class="ph ph-arrow-down"></i>'
+        },
+        'cn': {
+          heroH1: '在 <span style="color:var(--gold);">钱凯</span> 发现未来的盈利能力',
+          heroSub: '计算您在经济特区运营的财务影响。快速的程序，当地供应商，0%税。',
+          btnCTA: '启动平台 <i class="ph ph-arrow-down"></i>'
+        }
+      };
+      
+      if (texts[lang]) {
+        document.getElementById('heroH1').innerHTML = texts[lang].heroH1;
+        document.getElementById('heroSub').innerHTML = texts[lang].heroSub;
+        document.getElementById('btnCTA').innerHTML = texts[lang].btnCTA;
+        
+        const labels = {'es':'Español', 'en':'English', 'cn':'中文'};
+        document.getElementById('langBtn').innerHTML = `<i class="ph ph-globe"></i> ${labels[lang]} <i class="ph ph-caret-down" style="font-size:10px; margin-left:4px;"></i>`;
+      }
+    }
   </script>
 </body>
 </html>
